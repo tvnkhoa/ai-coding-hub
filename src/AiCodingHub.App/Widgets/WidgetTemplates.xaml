@@ -150,7 +150,7 @@
                                ToolTip="RAM of this session and its MCP servers" />
                 </StackPanel>
 
-                <!-- State dot: blinks while active, grey when idle, hollow when ended, accent + ring when it needs you -->
+                <!-- State dot: green while active, grey when idle, hollow when ended, accent + ring when it needs you -->
                 <Grid Grid.Column="5" Width="8" Height="8" HorizontalAlignment="Right">
                     <Ellipse x:Name="Halo" Fill="{DynamicResource Hud.Accent}" Opacity="0" RenderTransformOrigin="0.5,0.5">
                         <Ellipse.RenderTransform>
@@ -179,19 +179,6 @@
             <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                 <Setter TargetName="Row" Property="Background" Value="{DynamicResource Hud.Card.Hover}" />
             </Trigger>
-            <DataTrigger Binding="{Binding Activity}" Value="{x:Static m:SessionActivity.Active}">
-                <DataTrigger.EnterActions>
-                    <BeginStoryboard x:Name="Blink">
-                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                            <DoubleAnimation Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity"
-                                             From="1" To="0.35" Duration="0:0:0.9" />
-                        </Storyboard>
-                    </BeginStoryboard>
-                </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions>
-                    <StopStoryboard BeginStoryboardName="Blink" />
-                </DataTrigger.ExitActions>
-            </DataTrigger>
             <DataTrigger Binding="{Binding Activity}" Value="{x:Static m:SessionActivity.Idle}">
                 <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Hud.Status.Idle}" />
                 <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Hud.Status.Idle}" />
@@ -208,7 +195,8 @@
                 <Setter TargetName="Dot" Property="Stroke" Value="{DynamicResource Hud.Accent}" />
                 <DataTrigger.EnterActions>
                     <BeginStoryboard x:Name="RowHalo">
-                        <Storyboard RepeatBehavior="Forever">
+                        <!-- 10 fps: a session can wait for hours, and each pulse frame redraws the HUD -->
+                        <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="10">
                             <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
                                              From="1" To="2.4" Duration="0:0:1.6" />
                             <DoubleAnimation Storyboard.TargetName="Halo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
@@ -281,13 +269,13 @@
                 <ItemsControl x:Name="Rows" ItemsSource="{Binding Rows}" Focusable="False" />
             </StackPanel>
         </Border>
-        <!-- "Working": a tiny drift car laps the card border while any session here is active -->
-        <Canvas x:Name="Race" b:RaceTrack.Radius="9" Visibility="Collapsed" />
+        <!-- "Working": a light sweeps the card's top edge while any session here is active -->
+        <b:WorkingSweep x:Name="Sweep" Radius="9" Brush="{DynamicResource Hud.Working}" Visibility="Collapsed" />
         </Grid>
         </StackPanel>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsWorking}" Value="True">
-                <Setter TargetName="Race" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Sweep" Property="Visibility" Value="Visible" />
             </DataTrigger>
             <!-- no divider above the first block -->
             <DataTrigger Binding="{Binding IsFirst}" Value="True">
@@ -302,12 +290,12 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding NeedsDecision}" Value="True">
                 <Setter TargetName="GroupDot" Property="Visibility" Value="Visible" />
-                <Setter TargetName="Race" Property="Visibility" Value="Collapsed" />
+                <Setter TargetName="Sweep" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="DecisionLine" Property="Visibility" Value="Visible" />
                 <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource Hud.Accent.Border}" />
                 <DataTrigger.EnterActions>
                     <BeginStoryboard x:Name="GroupPulse">
-                        <Storyboard RepeatBehavior="Forever">
+                        <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="10">
                             <DoubleAnimation Storyboard.TargetName="GroupHalo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
                                              From="1" To="2.4" Duration="0:0:1.6" />
                             <DoubleAnimation Storyboard.TargetName="GroupHalo" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"

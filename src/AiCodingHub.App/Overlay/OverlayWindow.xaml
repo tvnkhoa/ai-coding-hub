@@ -93,17 +93,27 @@
                                         <Border.RenderTransform>
                                             <ScaleTransform />
                                         </Border.RenderTransform>
-                                        <Border.Triggers>
-                                            <EventTrigger RoutedEvent="Loaded">
-                                                <BeginStoryboard>
-                                                    <Storyboard RepeatBehavior="Forever">
-                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="1.9" Duration="0:0:1.6" />
-                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="1.9" Duration="0:0:1.6" />
-                                                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:1.6" />
-                                                    </Storyboard>
-                                                </BeginStoryboard>
-                                            </EventTrigger>
-                                        </Border.Triggers>
+                                        <!-- Runs only while the bell shows: a storyboard on a hidden element still renders. -->
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Host.HasDecision}" Value="True">
+                                                        <DataTrigger.EnterActions>
+                                                            <BeginStoryboard x:Name="BadgePulse">
+                                                                <Storyboard RepeatBehavior="Forever" Timeline.DesiredFrameRate="10">
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="1" To="1.9" Duration="0:0:1.6" />
+                                                                    <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="1" To="1.9" Duration="0:0:1.6" />
+                                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:1.6" />
+                                                                </Storyboard>
+                                                            </BeginStoryboard>
+                                                        </DataTrigger.EnterActions>
+                                                        <DataTrigger.ExitActions>
+                                                            <StopStoryboard BeginStoryboardName="BadgePulse" />
+                                                        </DataTrigger.ExitActions>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
                                     </Border>
                                     <Border MinWidth="13" Height="13" Padding="3,0" CornerRadius="7" Background="{DynamicResource Hud.Accent}">
                                         <TextBlock Text="{Binding Host.DecisionCount}" FontSize="9" FontWeight="Bold"
@@ -219,7 +229,7 @@
 
             <!-- ===== Body: "needs you" strips, then the widgets ===== -->
             <!-- The margin lives inside the scrolled content: ScrollViewer padding is outside its
-                 clip, so the race car riding on a card's border would be cut off there. -->
+                 clip, so the glow of a card's working light would be cut off there. -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10,0,10,2" Focusable="False">
                 <StackPanel Margin="8,6,8,2">
                     <ItemsControl ItemsSource="{Binding Host.Decisions}" Focusable="False" />
