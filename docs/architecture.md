@@ -69,7 +69,7 @@ widget visibility, alert thresholds, window position, hotkeys.
 
 | Attribute | Target |
 |---|---|
-| Memory | < 100 MB working set |
+| Memory | Target < 100 MB working set, not met. Measured 23 Dec 2026: ~210 MB (~100 MB private) with `win-x64-small`, ~310 MB (~200 MB private) with `win-x64` |
 | CPU (idle) | ≈ 0 % (event/timer-driven, no busy loops) |
 | Startup | < 2 s to first render |
 | Refresh | 500 ms default (250 ms / 500 ms / 1 s / 2 s configurable) |
@@ -476,8 +476,14 @@ OS counters ──▶ System/Metrics ─────┼─▶ ISnapshotAggregato
 
 ## 24. Deployment Strategy
 
-- **Build:** `dotnet publish -c Release -r win-x64` — self-contained single-file (trimmed
-  where safe), no admin, no installer required for MVP.
+- **Build:** `dotnet publish src/AiCodingHub.App -p:PublishProfile=<profile>` — a single-file exe,
+  no admin, no installer. Not trimmed: WPF does not support it. Two profiles:
+  - `win-x64-small` — framework-dependent, 4.3 MB; needs the .NET 10 Desktop Runtime (x64). The
+    one to use where the runtime is installed: its assemblies are memory-mapped, not unpacked.
+  - `win-x64` — self-contained and compressed, 83 MB; runs without .NET, but unpacking the
+    compressed assemblies costs ~100 MB of private memory.
+  - The small profile has its own `obj\small` and `bin\small`, because a framework-dependent
+    publish over a self-contained one's leftovers can crash at start.
 - **Config:** `appsettings.json` bundled; user layer auto-created in `%APPDATA%`.
 - **Distribution:** zipped exe for MVP. *Future:* MSIX package (Start-menu, clean uninstall) +
   auto-update (Velopack/Squirrel); optional "start with Windows" via a Startup shortcut/registry

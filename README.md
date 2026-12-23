@@ -77,15 +77,25 @@ dotnet run --project src/AiCodingHub.App       # run the HUD
 dotnet test                                    # run the tests
 ```
 
-### Publish a self-contained executable
+### Publish an executable
+
+There are two publish profiles. Both give a single `ClaudeMiniAlert.exe` plus `appsettings.json`,
+with no installer and no admin rights needed. (`win-x64` also leaves two `.pdb` files, which are not
+needed to run it.)
 
 ```bash
-dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64
+dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64-small   # small
+dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64         # portable
 ```
 
-This produces a single self-contained `ClaudeMiniAlert.exe` under
-`src/AiCodingHub.App/bin/publish/win-x64/`. There is no installer and no admin rights are
-needed.
+| Profile | Use it when | Exe | Working set | Private working set |
+|---------|-------------|-----|-------------|---------------------|
+| `win-x64-small` | the machine has the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) | 4.3 MB | ~210 MB | ~100 MB |
+| `win-x64` | the machine has no .NET, or you do not know | 83 MB | ~310 MB | ~200 MB |
+
+Memory was measured on 23 Dec 2026, 50 s after start, with a full day of real sessions. The portable
+build uses more because its compressed assemblies are unpacked into private memory. The output is
+under `src/AiCodingHub.App/bin/publish/<profile>/`.
 
 ## Configuration
 
