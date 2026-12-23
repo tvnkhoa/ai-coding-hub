@@ -28,8 +28,9 @@ dotnet run --project src/AiCodingHub.App            # launch the HUD (Windows on
 dotnet test --filter "FullyQualifiedName~TranscriptDeriverTests"
 dotnet test --filter "DisplayName~Derives_Model_Context"
 
-# self-contained single-exe release (per docs/architecture.md §24)
-dotnet publish src/AiCodingHub.App -c Release -r win-x64
+# single-exe releases (docs/architecture.md §24): small needs the .NET 10 Desktop Runtime, win-x64 is portable
+dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64-small
+dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64
 ```
 
 All projects target **.NET 10** (`net10.0` for Core, `net10.0-windows` for the rest). The

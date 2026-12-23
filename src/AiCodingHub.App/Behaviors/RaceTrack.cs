@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace AiCodingHub.App.Behaviors;
 
@@ -17,8 +18,13 @@ namespace AiCodingHub.App.Behaviors;
 /// <para>
 /// Usage: a transparent <see cref="Canvas"/> laid over the card with
 /// <c>b:RaceTrack.Radius="9"</c>; the behavior builds the car and trail itself and runs only
-/// while the canvas is visible. Poses are computed every frame from the card's geometry, so the
-/// car, its yaw and the trail always agree.
+/// while the canvas is visible. Poses are computed from the clock and the card's geometry, so the
+/// car, its yaw and the trail always agree, at any frame rate.
+/// </para>
+/// <para>
+/// The car is drawn <see cref="FramesPerSecond"/> times a second from a timer. Not from
+/// <see cref="CompositionTarget.Rendering"/>: a subscription alone makes WPF render every
+/// monitor frame, so skipping work in its handler saves much less CPU.
 /// </para>
 /// </summary>
 public static class RaceTrack
@@ -30,6 +36,7 @@ public static class RaceTrack
     public static double GetRadius(DependencyObject d) => (double)d.GetValue(RadiusProperty);
     public static void SetRadius(DependencyObject d, double v) => d.SetValue(RadiusProperty, v);
 
+    private const double FramesPerSecond = 30;  // enough for a car this small, and far less CPU than 60
     private const double Inset = 0.75;          // the track runs along the card's border line
     private const double StraightSpeed = 190;   // average px/s on a straight
     private const double CornerFactor = 0.12;   // cornering speed as a fraction of it: slow, readable bends (~0.6 s each)
@@ -47,7 +54,8 @@ public static class RaceTrack
 
     private static readonly Dictionary<Canvas, Track> Active = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
-    private static bool _rendering;
+    private static DispatcherTimer? _timer;     // made on first use: it belongs to the creating (UI) thread
+    private static double _nextFrame;           // s on Clock: when the next frame is due
 
     private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached(
         "State", typeof(Track), typeof(RaceTrack), new PropertyMetadata(null));
@@ -74,10 +82,16 @@ public static class RaceTrack
         {
             track.Rebuild();
             Active[canvas] = track;
-            if (!_rendering)
+            if (_timer is null)
             {
-                CompositionTarget.Rendering += OnRendering;
-                _rendering = true;
+                _timer = new DispatcherTimer(DispatcherPriority.Render);
+                _timer.Tick += OnFrame;
+            }
+            if (!_timer.IsEnabled)
+            {
+                _nextFrame = Clock.Elapsed.TotalSeconds;
+                _timer.Interval = TimeSpan.Zero;
+                _timer.Start();
             }
         }
         else
@@ -89,16 +103,25 @@ public static class RaceTrack
     private static void Remove(Canvas canvas)
     {
         Active.Remove(canvas);
-        if (Active.Count == 0 && _rendering)
+        if (Active.Count == 0)
         {
-            CompositionTarget.Rendering -= OnRendering;
-            _rendering = false;
+            _timer?.Stop();
         }
     }
 
-    private static void OnRendering(object? sender, EventArgs e)
+    private static void OnFrame(object? sender, EventArgs e)
     {
         var now = Clock.Elapsed.TotalSeconds;
+
+        // Windows timers fire on a ~15.6 ms grid, so a fixed 33 ms interval gives only ~21 fps.
+        // Aiming each tick at the next due frame keeps the average at FramesPerSecond.
+        _nextFrame += 1 / FramesPerSecond;
+        if (_nextFrame <= now)
+        {
+            _nextFrame = now + 1 / FramesPerSecond; // fell behind: no burst to catch up
+        }
+        _timer!.Interval = TimeSpan.FromSeconds(_nextFrame - now);
+
         foreach (var track in Active.Values)
         {
             track.Tick(now);
