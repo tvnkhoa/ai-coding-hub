@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using AiCodingHub.App.Overlay;
@@ -44,6 +46,10 @@ public partial class App : Application
         // Only the default changes: a storyboard that sets its own DesiredFrameRate keeps it.
         Timeline.DesiredFrameRateProperty.OverrideMetadata(
             typeof(Timeline), new FrameworkPropertyMetadata(AnimationFramesPerSecond));
+
+        // Draw on the CPU: no Direct3D device saves ~45 MB of private memory and costs 2-4 % of
+        // one core while cars run (nothing when idle). Acrylic is unaffected: Windows draws it.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         // Keep the HUD alive on unexpected errors — a stale widget beats a crash.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
