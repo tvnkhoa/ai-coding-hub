@@ -4,8 +4,12 @@ using System.Runtime.InteropServices;
 
 namespace AiCodingHub.Infrastructure.System;
 
-/// <summary>One running process: parent link, creation time (FILETIME) and private working set.</summary>
-public readonly record struct ProcessMemory(int Pid, int ParentPid, long Created, long PrivateBytes, bool IsClaude);
+/// <summary>
+/// One running process: parent link, creation time (FILETIME), private working set and the CPU time
+/// used so far (user + kernel, 100 ns ticks).
+/// </summary>
+public readonly record struct ProcessMemory(
+    int Pid, int ParentPid, long Created, long PrivateBytes, bool IsClaude, long CpuTicks = 0);
 
 /// <summary>
 /// Private working set of all Claude trees together, and of each running session by its pid
@@ -68,6 +72,42 @@ public static class ProcessTreeMemory
 }
 
 /// <summary>
+/// CPU % of the claude.exe processes (not their trees) from the CPU-time deltas between two samples.
+/// Stateful but pure: the process list and the time come in as data. Not thread-safe.
+/// </summary>
+public sealed class ClaudeCpuMeter
+{
+    // Keyed by pid + creation time, so a reused pid starts again at zero.
+    private Dictionary<(int Pid, long Created), long> _last = new();
+    private DateTimeOffset _lastAt;
+
+    public double Sample(IReadOnlyList<ProcessMemory> processes, DateTimeOffset now, int cpuCount)
+    {
+        var wall = (double)(now - _lastAt).Ticks;
+        var current = new Dictionary<(int Pid, long Created), long>();
+        double percent = 0;
+        foreach (var p in processes)
+        {
+            if (!p.IsClaude)
+            {
+                continue;
+            }
+
+            var key = (p.Pid, p.Created);
+            if (wall > 0 && _last.TryGetValue(key, out var before))
+            {
+                percent += Math.Clamp((p.CpuTicks - before) / (wall * cpuCount) * 100.0, 0, 100);
+            }
+            current[key] = p.CpuTicks;
+        }
+
+        _last = current; // exited processes are forgotten
+        _lastAt = now;
+        return Math.Clamp(percent, 0, 100);
+    }
+}
+
+/// <summary>
 /// Reads every process with one <c>NtQuerySystemInformation</c> call (no handle per process). The
 /// buffer and the list are reused between calls: not thread-safe. x64 only.
 /// </summary>
@@ -80,6 +120,8 @@ internal sealed class ProcessMemoryReader
     private const int NextEntryOffset = 0;
     private const int WorkingSetPrivateSize = 8;
     private const int CreateTime = 32;
+    private const int UserTime = 40;
+    private const int KernelTime = 48;
     private const int ImageNameLength = 56;
     private const int ImageNameBuffer = 64;
     private const int UniqueProcessId = 80;
@@ -137,7 +179,8 @@ internal sealed class ProcessMemoryReader
                 ParentPid: (int)MemoryMarshal.Read<long>(entry[InheritedFromUniqueProcessId..]),
                 Created: MemoryMarshal.Read<long>(entry[CreateTime..]),
                 PrivateBytes: MemoryMarshal.Read<long>(entry[WorkingSetPrivateSize..]),
-                IsClaude: name.Equals("claude.exe", StringComparison.OrdinalIgnoreCase)));
+                IsClaude: name.Equals("claude.exe", StringComparison.OrdinalIgnoreCase),
+                CpuTicks: MemoryMarshal.Read<long>(entry[UserTime..]) + MemoryMarshal.Read<long>(entry[KernelTime..])));
 
             var next = MemoryMarshal.Read<int>(entry[NextEntryOffset..]);
             if (next <= 0)
