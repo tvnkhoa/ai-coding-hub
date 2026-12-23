@@ -154,9 +154,7 @@ public sealed partial class WidgetHostViewModel : ObservableObject
         WeekCost = SessionsWidgetViewModel.Money(snapshot.Cost.WeekUsd);
         ApplyUsage(snapshot.Usage, now);
         CpuText = $"{snapshot.Perf.ClaudeCpuPercent:0}%";
-        RamText = snapshot.Perf.ClaudeRamMb >= 1024
-            ? $"{snapshot.Perf.ClaudeRamMb / 1024:0.0}G"
-            : $"{snapshot.Perf.ClaudeRamMb:0}M";
+        RamText = SessionsWidgetViewModel.Ram(snapshot.Perf.ClaudeRamMb);
 
         // Update all enabled widgets (even those hidden in compact) so expanding is instant.
         foreach (var widget in _enabled)

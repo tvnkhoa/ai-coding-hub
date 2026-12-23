@@ -62,6 +62,12 @@ public sealed record TaskStatus(TaskState State, DateTimeOffset? LastActivityAt)
     public static TaskStatus Empty { get; } = new(TaskState.Idle, null);
 }
 
+/// <summary>
+/// One sample of Claude's own load. <paramref name="RamMb"/> covers the process tree of every running
+/// claude.exe, each process once; <paramref name="SessionRamMb"/> is the share of each session pid.
+/// </summary>
+public sealed record ClaudeLoad(double CpuPercent, double RamMb, IReadOnlyDictionary<int, double> SessionRamMb);
+
 /// <summary>System + Claude-process performance (FR-5).</summary>
 public sealed record PerfInfo(
     double TotalCpuPercent,
@@ -69,6 +75,9 @@ public sealed record PerfInfo(
     double ClaudeCpuPercent,
     double ClaudeRamMb)
 {
+    /// <summary>RAM (MB) of each live session's process tree, by session pid; no entry when unknown.</summary>
+    public IReadOnlyDictionary<int, double> SessionRamMb { get; init; } = new Dictionary<int, double>();
+
     public static PerfInfo Empty { get; } = new(0, 0, 0, 0);
 }
 

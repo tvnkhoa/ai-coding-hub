@@ -2,22 +2,26 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using AiCodingHub.Core.Abstractions;
+using AiCodingHub.Core.Models;
 using Microsoft.Extensions.Logging;
 
 namespace AiCodingHub.Infrastructure.System;
 
 /// <summary>
-/// Samples CPU/RAM of the Claude Code process(es). Matches processes named "claude" (the CLI)
-/// and computes CPU% from processor-time deltas between samples. Process identification is
-/// heuristic and refined in a later phase (see architecture open-items).
+/// Samples CPU/RAM of Claude Code. CPU% covers the processes named "claude" (the CLI), from
+/// processor-time deltas between samples. RAM is the private working set (Task Manager's "Memory")
+/// of whole process trees, so a session's MCP servers count too (see <see cref="ProcessTreeMemory"/>).
 /// </summary>
 public sealed class MetricsProvider : IMetricsProvider
 {
+    private const double BytesPerMb = 1024.0 * 1024.0;
     private static readonly string[] ProcessNames = { "claude" };
 
     private readonly TimeProvider _time;
     private readonly ILogger<MetricsProvider> _log;
     private readonly Dictionary<int, (TimeSpan Cpu, DateTimeOffset At)> _last = new();
+    private readonly ProcessMemoryReader _memory = new();
+    private TreeMemory _lastMemory = new(0, new Dictionary<int, long>());
 
     public MetricsProvider(TimeProvider time, ILogger<MetricsProvider> log)
     {
@@ -25,9 +29,28 @@ public sealed class MetricsProvider : IMetricsProvider
         _log = log;
     }
 
-    public (double CpuPercent, double RamMb) Sample()
+    public ClaudeLoad Sample(IReadOnlyCollection<int> sessionPids)
     {
-        double ramMb = 0;
+        var cpuPercent = SampleCpu();
+        try
+        {
+            _lastMemory = ProcessTreeMemory.Compute(_memory.Read(), sessionPids);
+        }
+        catch (Exception ex)
+        {
+            _log.LogDebug(ex, "Reading process memory failed; keeping the last figures");
+        }
+
+        var sessions = new Dictionary<int, double>(_lastMemory.BySession.Count);
+        foreach (var (pid, bytes) in _lastMemory.BySession)
+        {
+            sessions[pid] = bytes / BytesPerMb;
+        }
+        return new ClaudeLoad(cpuPercent, _lastMemory.TotalBytes / BytesPerMb, sessions);
+    }
+
+    private double SampleCpu()
+    {
         double cpuPercent = 0;
         var now = _time.GetUtcNow();
         var seen = new HashSet<int>();
@@ -51,7 +74,6 @@ public sealed class MetricsProvider : IMetricsProvider
                 try
                 {
                     seen.Add(p.Id);
-                    ramMb += p.WorkingSet64 / (1024.0 * 1024.0);
 
                     var cpuNow = p.TotalProcessorTime;
                     if (_last.TryGetValue(p.Id, out var prev))
@@ -91,6 +113,6 @@ public sealed class MetricsProvider : IMetricsProvider
             _last.Remove(pid);
         }
 
-        return (Math.Clamp(cpuPercent, 0, 100), ramMb);
+        return Math.Clamp(cpuPercent, 0, 100);
     }
 }
