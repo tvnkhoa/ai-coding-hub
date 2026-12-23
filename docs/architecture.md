@@ -69,7 +69,7 @@ widget visibility, alert thresholds, window position, hotkeys.
 
 | Attribute | Target |
 |---|---|
-| Memory | Target < 100 MB working set, not met. Measured 23 Dec 2026: ~210 MB (~100 MB private) with `win-x64-small`, ~310 MB (~200 MB private) with `win-x64` |
+| Memory | Target < 100 MB working set, not met. Measured 23 Dec 2026: ~155 MB (~55 MB private) with `win-x64-small`, ~250 MB (~150 MB private) with `win-x64`. Rendering is software-only, which saves ~45 MB |
 | CPU (idle) | ≈ 0 % (event/timer-driven, no busy loops) |
 | Startup | < 2 s to first render |
 | Refresh | 500 ms default (250 ms / 500 ms / 1 s / 2 s configurable) |

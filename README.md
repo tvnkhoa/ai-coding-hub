@@ -90,8 +90,8 @@ dotnet publish src/AiCodingHub.App -p:PublishProfile=win-x64         # portable
 
 | Profile | Use it when | Exe | Working set | Private working set |
 |---------|-------------|-----|-------------|---------------------|
-| `win-x64-small` | the machine has the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) | 4.3 MB | ~210 MB | ~100 MB |
-| `win-x64` | the machine has no .NET, or you do not know | 83 MB | ~310 MB | ~200 MB |
+| `win-x64-small` | the machine has the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) | 4.3 MB | ~155 MB | ~55 MB |
+| `win-x64` | the machine has no .NET, or you do not know | 83 MB | ~250 MB | ~150 MB |
 
 Memory was measured on 23 Dec 2026, 50 s after start, with a full day of real sessions. The portable
 build uses more because its compressed assemblies are unpacked into private memory. The output is
