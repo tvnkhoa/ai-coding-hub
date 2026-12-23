@@ -26,9 +26,8 @@
     <SolidColorBrush x:Key="Hud.Accent.Border"         Color="#FF7FAEE0" />
     <SolidColorBrush x:Key="Hud.OnAccent"              Color="#FFFFFFFF" />
 
-    <!-- Working-project race car + its neon trail (Tron light-cycle orange) -->
-    <SolidColorBrush x:Key="Hud.Race"                  Color="#FFE96A00" />
-    <SolidColorBrush x:Key="Hud.Race.Cabin"            Color="#FFFFF1E3" />
+    <!-- Working project: the light on its card's top edge (neon orange) -->
+    <SolidColorBrush x:Key="Hud.Working"               Color="#FFE96A00" />
 
     <SolidColorBrush x:Key="Hud.Live"                  Color="#FF1A7F4B" />
     <SolidColorBrush x:Key="Hud.Live.Soft"             Color="#FFE1F3E8" />

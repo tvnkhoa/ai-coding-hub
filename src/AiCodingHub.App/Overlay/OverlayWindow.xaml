@@ -219,7 +219,7 @@
 
             <!-- ===== Body: "needs you" strips, then the widgets ===== -->
             <!-- The margin lives inside the scrolled content: ScrollViewer padding is outside its
-                 clip, so the race car riding on a card's border would be cut off there. -->
+                 clip, so the glow of a card's working light would be cut off there. -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10,0,10,2" Focusable="False">
                 <StackPanel Margin="8,6,8,2">
                     <ItemsControl ItemsSource="{Binding Host.Decisions}" Focusable="False" />

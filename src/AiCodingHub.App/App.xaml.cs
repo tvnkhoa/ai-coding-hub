@@ -41,14 +41,14 @@ public partial class App : Application
 
     public App()
     {
-        // Animations run at the monitor rate by default, and a working session's blinking dot is
-        // enough to keep the whole HUD rendering at it. 30 fps looks the same here for less CPU.
+        // Animations run at the monitor rate by default, and a single running one keeps the whole
+        // HUD rendering at it. 30 fps looks the same here for less CPU.
         // Only the default changes: a storyboard that sets its own DesiredFrameRate keeps it.
         Timeline.DesiredFrameRateProperty.OverrideMetadata(
             typeof(Timeline), new FrameworkPropertyMetadata(AnimationFramesPerSecond));
 
-        // Draw on the CPU: no Direct3D device saves ~45 MB of private memory and costs 2-4 % of
-        // one core while cars run (nothing when idle). Acrylic is unaffected: Windows draws it.
+        // Draw on the CPU: no Direct3D device saves ~45 MB of private memory, for a little more
+        // CPU while something animates. Acrylic is unaffected: Windows draws it.
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         // Keep the HUD alive on unexpected errors — a stale widget beats a crash.
