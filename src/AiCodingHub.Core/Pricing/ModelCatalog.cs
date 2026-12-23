@@ -33,7 +33,7 @@ public interface IPricingCatalog
 /// <summary>
 /// Built-in, data-driven pricing table. Rows are matched by model-id substring in order, so the
 /// most specific id comes first (<c>opus-5-5</c> before <c>opus-5</c>). Prices are Anthropic
-/// first-party list prices (claude-api reference, cached 2026-10-06); keep this table as data.
+/// first-party list prices (claude-api reference, cached 2026-12-10); keep this table as data.
 /// </summary>
 public sealed class ModelCatalog : IPricingCatalog
 {
@@ -45,16 +45,19 @@ public sealed class ModelCatalog : IPricingCatalog
 
     private static readonly (string[] Keys, ModelPricing Pricing)[] Rows =
     {
-        (new[] { "fable-5-1", "mythos-5-1" }, new("fable", "Fable 5.1", LargeWindow, 10m, 50m, 12.5m, 20m, 0.25m)),
+        (new[] { "fable-5-2", "mythos-5-2" }, new("fable", "Fable 5.2", LargeWindow, 8m, 40m, 10m, 16m, 0.20m)),
+        (new[] { "fable-5-1", "mythos-5-1" },new("fable", "Fable 5.1", LargeWindow, 10m, 50m, 12.5m, 20m, 0.25m)),
         (new[] { "fable", "mythos" },          new("fable", "Fable 5", LargeWindow, 10m, 50m, 12.5m, 20m, 1.00m)),
-        (new[] { "opus-5-5" },                 new("opus", "Opus 5.5", LargeWindow, 4m, 20m, 5m, 8m, 0.20m)),
+        (new[] { "opus-5-6" },                 new("opus", "Opus 5.6", LargeWindow, 4m, 20m, 5m, 8m, 0.20m)),
+        (new[] { "opus-5-5" },new("opus", "Opus 5.5", LargeWindow, 4m, 20m, 5m, 8m, 0.20m)),
         (new[] { "opus-5" },                   new("opus", "Opus 5", LargeWindow, 5m, 25m, 6.25m, 10m, 0.50m)),
         (new[] { "opus-4-8" },                 new("opus", "Opus 4.8", LargeWindow, 5m, 25m, 6.25m, 10m, 0.50m)),
         (new[] { "opus-4-7" },                 new("opus", "Opus 4.7", LargeWindow, 5m, 25m, 6.25m, 10m, 0.50m)),
         (new[] { "opus-4-6" },                 new("opus", "Opus 4.6", LargeWindow, 5m, 25m, 6.25m, 10m, 0.50m)),
         (new[] { "opus-4-5" },                 new("opus", "Opus 4.5", DefaultWindow, 5m, 25m, 6.25m, 10m, 0.50m)),
         (new[] { "opus" },                     new("opus", "Opus 4", DefaultWindow, 15m, 75m, 18.75m, 30m, 1.50m)),
-        (new[] { "sonnet-5-5" },               new("sonnet", "Sonnet 5.5", LargeWindow, 2m, 10m, 2.5m, 4m, 0.20m)),
+        (new[] { "sonnet-5-6" },               new("sonnet", "Sonnet 5.6", LargeWindow, 2m, 10m, 2.5m, 4m, 0.10m)),
+        (new[] { "sonnet-5-5" },               new("sonnet", "Sonnet 5.5", LargeWindow, 2m, 10m, 2.5m, 4m, 0.10m)),
         (new[] { "sonnet-5" },                 new("sonnet", "Sonnet 5", LargeWindow, 2m, 10m, 2.5m, 4m, 0.20m)),
         (new[] { "sonnet-4-6" },               new("sonnet", "Sonnet 4.6", LargeWindow, 3m, 15m, 3.75m, 6m, 0.30m)),
         (new[] { "sonnet" },                   new("sonnet", "Sonnet 4", DefaultWindow, 3m, 15m, 3.75m, 6m, 0.30m)),

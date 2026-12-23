@@ -79,6 +79,10 @@ public class ModelCatalogTests
     [InlineData("claude-haiku-5-5", "haiku", 1_000_000)]
     [InlineData("claude-fable-5", "fable", 1_000_000)]
     [InlineData("claude-fable-5-1", "fable", 1_000_000)]
+    [InlineData("claude-fable-5-2", "fable", 1_000_000)]
+    [InlineData("claude-mythos-5-2", "fable", 1_000_000)]
+    [InlineData("claude-opus-5-6", "opus", 1_000_000)]
+    [InlineData("claude-sonnet-5-6", "sonnet", 1_000_000)]
     public void Resolves_Family_And_Window(string model, string family, long window)
     {
         var p = _catalog.Resolve(model);
@@ -92,7 +96,11 @@ public class ModelCatalogTests
     [InlineData("claude-opus-4-1-20250805", "Opus 4", 15.0, 75.0, 18.75, 30.0, 1.50)]
     [InlineData("claude-fable-5-1", "Fable 5.1", 10.0, 50.0, 12.5, 20.0, 0.25)]
     [InlineData("claude-fable-5", "Fable 5", 10.0, 50.0, 12.5, 20.0, 1.00)]
-    [InlineData("claude-sonnet-5-5", "Sonnet 5.5", 2.0, 10.0, 2.5, 4.0, 0.20)]
+    [InlineData("claude-sonnet-5-5", "Sonnet 5.5", 2.0, 10.0, 2.5, 4.0, 0.10)]
+    [InlineData("claude-fable-5-2", "Fable 5.2", 8.0, 40.0, 10.0, 16.0, 0.20)]
+    [InlineData("claude-mythos-5-2", "Fable 5.2", 8.0, 40.0, 10.0, 16.0, 0.20)]
+    [InlineData("claude-opus-5-6", "Opus 5.6", 4.0, 20.0, 5.0, 8.0, 0.20)]
+    [InlineData("claude-sonnet-5-6", "Sonnet 5.6", 2.0, 10.0, 2.5, 4.0, 0.10)]
     [InlineData("claude-haiku-4-5-20251001", "Haiku 4.5", 1.0, 5.0, 1.25, 2.0, 0.10)]
     public void Resolves_Current_List_Prices(string model, string label, double input, double output, double write5m, double write1h, double read)
     {
