@@ -141,8 +141,14 @@
                     <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Background="{DynamicResource Hud.Tick}" />
                 </Grid>
 
-                <TextBlock Grid.Column="4" Text="{Binding PercentText}" Style="{StaticResource Hud.LevelText}"
-                           HorizontalAlignment="Right" />
+                <!-- Context %, RAM of the session's process tree below (hidden while unknown) -->
+                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PercentText}" Style="{StaticResource Hud.LevelText}"
+                               HorizontalAlignment="Right" />
+                    <TextBlock x:Name="Ram" Text="{Binding RamText}" FontSize="9.5" Margin="0,-1,0,0"
+                               HorizontalAlignment="Right" Foreground="{DynamicResource Hud.Foreground.Muted}"
+                               ToolTip="RAM of this session and its MCP servers" />
+                </StackPanel>
 
                 <!-- State dot: blinks while active, grey when idle, hollow when ended, accent + ring when it needs you -->
                 <Grid Grid.Column="5" Width="8" Height="8" HorizontalAlignment="Right">
@@ -162,6 +168,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding EffortText}" Value="">
                 <Setter TargetName="Effort" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding RamText}" Value="">
+                <Setter TargetName="Ram" Property="Visibility" Value="Collapsed" />
             </DataTrigger>
             <DataTrigger Binding="{Binding IsFocused}" Value="True">
                 <Setter TargetName="FocusBar" Property="Visibility" Value="Visible" />

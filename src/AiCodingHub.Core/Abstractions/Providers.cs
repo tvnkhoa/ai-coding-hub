@@ -29,8 +29,8 @@ public interface ISystemProvider
 /// <summary>Samples the Claude/agent process CPU/RAM.</summary>
 public interface IMetricsProvider
 {
-    /// <returns>(process CPU %, process RAM MB) summed across matched processes.</returns>
-    (double CpuPercent, double RamMb) Sample();
+    /// <param name="sessionPids">The claude process of each live session, for the per-session RAM.</param>
+    ClaudeLoad Sample(System.Collections.Generic.IReadOnlyCollection<int> sessionPids);
 }
 
 /// <summary>Bounded time-series store feeding the history charts.</summary>

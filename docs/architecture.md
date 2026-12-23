@@ -196,7 +196,7 @@ Threading rule: messenger delivery to VMs is marshalled to the UI `Dispatcher` (
 | `CostInfo` | SessionUsd, TodayUsd, WeekUsd, MonthUsd. |
 | `RequestStats` | Requests, Prompts, ToolCalls, AvgLatency, LongestLatency, AvgTokens. |
 | `TaskStatus` | `TaskState` enum + status color + last-activity time. |
-| `PerfInfo` | TotalCpu%, TotalRamMb, ClaudeCpu%, ClaudeRamMb, optional Gpu%. |
+| `PerfInfo` | TotalCpu%, TotalRamMb, ClaudeCpu%, ClaudeRamMb (private working set of all Claude process trees), SessionRamMb (the same per session pid), optional Gpu%. |
 | `GitInfo` | Repo, Branch, Modified, Untracked, Uncommitted, Ahead, Behind, IsDirty. |
 | `SessionLocator` | Finds the active session `.jsonl` (newest-modified, excludes `subagents\`). |
 | `JsonlTailer` | Incremental append-only reader (offset bookkeeping, shared read). |
@@ -250,7 +250,8 @@ Core models, all resilient (catch → return last-known/empty slice + log, never
   providers implementing the same contract.
 - **`IGitProvider`** → repo/branch/dirty/ahead-behind via LibGit2Sharp for a given path.
 - **`ISystemProvider`** → total CPU/RAM (PerformanceCounter). **`IMetricsProvider`** →
-  process-scoped Claude CPU/RAM (locate `node`/`claude` process). *Future:* GPU.
+  Claude CPU (`claude` processes) and RAM (private working set of each session's process tree,
+  MCP servers included, from one `NtQuerySystemInformation` call). *Future:* GPU.
 - **`INotificationProvider`** → OS toast abstraction (Windows App SDK / `H.NotifyIcon`).
 - **`IHistoryStore`** → append/query samples (in-memory ring default).
 

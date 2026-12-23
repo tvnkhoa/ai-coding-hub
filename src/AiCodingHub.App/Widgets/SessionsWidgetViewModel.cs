@@ -35,7 +35,7 @@ public sealed partial class SessionsWidgetViewModel : WidgetViewModel
     public override void Update(HudSnapshot snapshot)
     {
         var opts = _alerts.CurrentValue;
-        Sync(Groups, snapshot.Groups, g => g.Name, g => new SessionGroupViewModel(g.Name), (vm, g) => vm.Update(g, opts));
+        Sync(Groups, snapshot.Groups, g => g.Name, g => new SessionGroupViewModel(g.Name), (vm, g) => vm.Update(g, opts, snapshot.Perf.SessionRamMb));
         for (var i = 0; i < Groups.Count; i++)
         {
             Groups[i].IsFirst = i == 0;
@@ -53,6 +53,11 @@ public sealed partial class SessionsWidgetViewModel : WidgetViewModel
         >= 100m => usd.ToString("$0", CultureInfo.InvariantCulture),
         _ => usd.ToString("$0.00", CultureInfo.InvariantCulture),
     };
+
+    /// <summary>"159M", "1.2G" from 1024 MB up.</summary>
+    internal static string Ram(double mb) => mb >= 1024
+        ? (mb / 1024).ToString("0.0", CultureInfo.InvariantCulture) + "G"
+        : mb.ToString("0", CultureInfo.InvariantCulture) + "M";
 
     internal static string Tokens(long n) => n switch
     {
@@ -149,7 +154,7 @@ public sealed partial class SessionGroupViewModel : ObservableObject, IKeyed
     [RelayCommand]
     private void Toggle() => IsExpanded = !IsExpanded;
 
-    internal void Update(SessionGroup group, AlertOptions opts)
+    internal void Update(SessionGroup group, AlertOptions opts, IReadOnlyDictionary<int, double> ramMb)
     {
         var live = group.LiveCount;
         LiveText = live == group.Sessions.Count ? $"{live} live" : $"{live}/{group.Sessions.Count} live";
@@ -161,7 +166,7 @@ public sealed partial class SessionGroupViewModel : ObservableObject, IKeyed
         IsWorking = group.Sessions.Any(s => s.Activity == SessionActivity.Active);
 
         SessionsWidgetViewModel.Sync(Rows, group.Sessions, s => s.SessionId, s => new SessionRowViewModel(s.SessionId),
-            (vm, s) => vm.Update(s, opts));
+            (vm, s) => vm.Update(s, opts, s.Pid is { } pid && ramMb.TryGetValue(pid, out var mb) ? mb : null));
     }
 }
 
@@ -188,6 +193,7 @@ public sealed partial class SessionRowViewModel : ObservableObject, IKeyed
     [ObservableProperty] private string _effortText = "";
     [ObservableProperty] private double _fraction;
     [ObservableProperty] private string _percentText = "0%";
+    [ObservableProperty] private string _ramText = "";
     [ObservableProperty] private int _level;
     [ObservableProperty] private SessionActivity _activity;
     [ObservableProperty] private bool _isFocused;
@@ -216,7 +222,7 @@ public sealed partial class SessionRowViewModel : ObservableObject, IKeyed
 
     private bool CanKill() => _pid is not null && Activity != SessionActivity.Ended;
 
-    internal void Update(SessionSummary s, AlertOptions opts)
+    internal void Update(SessionSummary s, AlertOptions opts, double? ramMb)
     {
         var couldKill = CanKill();
         _pid = s.Pid;
@@ -228,6 +234,7 @@ public sealed partial class SessionRowViewModel : ObservableObject, IKeyed
         EffortText = string.IsNullOrWhiteSpace(s.Effort) ? "" : s.Effort!;
         Fraction = s.ContextPercent / 100.0;
         PercentText = $"{s.ContextPercent:0}%";
+        RamText = ramMb is { } mb ? SessionsWidgetViewModel.Ram(mb) : "";
         Level = SessionsWidgetViewModel.Level(s.ContextPercent, opts);
         Activity = s.Activity;
         IsFocused = s.IsFocused;

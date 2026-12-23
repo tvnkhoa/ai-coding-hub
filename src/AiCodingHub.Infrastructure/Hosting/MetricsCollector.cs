@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using AiCodingHub.Core.Abstractions;
@@ -43,8 +45,8 @@ public sealed class MetricsCollector : BackgroundService
             try
             {
                 var (cpu, ramUsed) = _system.Sample();
-                var (procCpu, procRam) = _process.Sample();
-                var perf = new PerfInfo(cpu, ramUsed, procCpu, procRam);
+                var claude = _process.Sample(LiveSessionPids(_aggregator.Current));
+                var perf = new PerfInfo(cpu, ramUsed, claude.CpuPercent, claude.RamMb) { SessionRamMb = claude.SessionRamMb };
                 var snapshot = _aggregator.ApplyPerf(perf);
                 _messenger.Send(new SnapshotUpdatedMessage(snapshot));
             }
@@ -54,6 +56,13 @@ public sealed class MetricsCollector : BackgroundService
             }
         }
     }
+
+    /// <summary>Ended sessions are left out: their pid may already belong to another process.</summary>
+    private static HashSet<int> LiveSessionPids(HudSnapshot snapshot) => snapshot.Groups
+        .SelectMany(g => g.Sessions)
+        .Where(s => s.Pid is not null && s.Activity != SessionActivity.Ended)
+        .Select(s => s.Pid!.Value)
+        .ToHashSet();
 
     private static async Task<bool> SafeWaitAsync(PeriodicTimer timer, CancellationToken token)
     {
