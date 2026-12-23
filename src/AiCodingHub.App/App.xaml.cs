@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Windows;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using AiCodingHub.App.Overlay;
 using AiCodingHub.App.Settings;
@@ -26,6 +27,9 @@ namespace AiCodingHub.App;
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>Default frame rate of every WPF animation.</summary>
+    private const int AnimationFramesPerSecond = 30;
+
     private IHost? _host;
     private TrayIconController? _tray;
 
@@ -35,6 +39,12 @@ public partial class App : Application
 
     public App()
     {
+        // Animations run at the monitor rate by default, and a working session's blinking dot is
+        // enough to keep the whole HUD rendering at it. 30 fps looks the same here for less CPU.
+        // Only the default changes: a storyboard that sets its own DesiredFrameRate keeps it.
+        Timeline.DesiredFrameRateProperty.OverrideMetadata(
+            typeof(Timeline), new FrameworkPropertyMetadata(AnimationFramesPerSecond));
+
         // Keep the HUD alive on unexpected errors — a stale widget beats a crash.
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
